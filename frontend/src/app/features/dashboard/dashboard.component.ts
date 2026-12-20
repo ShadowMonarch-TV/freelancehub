@@ -60,6 +60,9 @@ import { ApiService } from '../../services/api.service';
       <div class="card" style="margin-top:1.25rem;">
         <h3 style="margin:0 0 0.75rem;">Quick Actions</h3>
         <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+          @if (auth.currentUser()?.role === 'ADMIN') {
+            <a routerLink="/admin/users" class="btn btn-navy">Manage Users</a>
+          }
           @if (auth.currentUser()?.role === 'CLIENT') {
             <a routerLink="/client/projects/new" class="btn btn-teal">+ Post Project</a>
           }

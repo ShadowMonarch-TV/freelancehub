@@ -146,4 +146,12 @@ export class ApiService {
       content,
     });
   }
+
+  getAdminUsers() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/admin/users?limit=50`);
+  }
+
+  toggleAdminUserStatus(userId: string, isActive: boolean) {
+    return this.http.patch<ApiResponse<any>>(`${this.base}/admin/users/${userId}/status`, { isActive });
+  }
 }

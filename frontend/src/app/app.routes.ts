@@ -78,6 +78,12 @@ export const routes: Routes = [
       import('./features/collaboration/messages.component').then((m) => m.MessagesComponent),
   },
   {
+    path: 'admin/users',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/admin/admin-users.component').then((m) => m.AdminUsersComponent),
+  },
+  {
     path: 'dashboard',
     canActivate: [authGuard],
     loadComponent: () =>
