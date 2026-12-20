@@ -19,7 +19,9 @@
 | **Black Box — Phases 6–8 Modules** (`phase6-8.test.js`) | 1 | 3 | 3 | 0 | **PASS** |
 | **Black Box — E2E Auth, RBAC & Negative** (`blackbox-e2e.test.js`) | 1 | 10 | 10 | 0 | **PASS** *(after DEF-01 fix)* |
 | **Frontend Build Verification** (`ng build`) | 1 | 1 | 1 | 0 | **PASS** |
-| **Total Automated Backend Cases** | **6** | **43** | **43** | **0** | **100% PASS** |
+| **Frontend Unit Tests** (`ng test` — Karma/Jasmine) | 3 | 8 | 8 | 0 | **PASS** |
+| **Prometheus Monitoring** (`metrics.test.js`) | 1 | 1 | 1 | 0 | **PASS** |
+| **Total Automated Backend Cases** | **7** | **44** | **44** | **0** | **100% PASS** |
 
 ---
 
