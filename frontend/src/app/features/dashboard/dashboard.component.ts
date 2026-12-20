@@ -67,6 +67,9 @@ import { ApiService } from '../../services/api.service';
           @if (auth.currentUser()?.role === 'CLIENT') {
             <a routerLink="/client/projects/new" class="btn btn-teal">+ Post Project</a>
           }
+          @if (auth.currentUser()?.role === 'FREELANCER') {
+            <a routerLink="/freelancer/profile" class="btn btn-teal">Edit Profile & Portfolio</a>
+          }
           <a routerLink="/projects" class="btn btn-primary">Browse Projects</a>
           <a routerLink="/messages" class="btn btn-outline">Messages</a>
           <a routerLink="/freelancers" class="btn btn-outline">Browse Freelancers</a>

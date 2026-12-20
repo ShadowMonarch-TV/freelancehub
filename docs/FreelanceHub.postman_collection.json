@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "FreelanceHub REST API",
+    "description": "Complete Postman collection for FreelanceHub (100% AI-Free Marketplace). Set {{baseUrl}} to https://freelancehub-backend-4751.onrender.com/api/v1 or http://localhost:5000/api/v1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://freelancehub-backend-4751.onrender.com/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health & Monitoring",
+      "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Prometheus Metrics", "request": { "method": "GET", "url": "https://freelancehub-backend-4751.onrender.com/metrics" } }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Demo\",\n  \"lastName\": \"User\",\n  \"email\": \"demo@example.com\",\n  \"password\": \"StrongPass123\",\n  \"role\": \"FREELANCER\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"StrongPass123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/logout",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Taxonomy & Profiles",
+      "item": [
+        { "name": "List Categories", "request": { "method": "GET", "url": "{{baseUrl}}/categories" } },
+        { "name": "List Skills", "request": { "method": "GET", "url": "{{baseUrl}}/skills" } },
+        { "name": "Browse Freelancers", "request": { "method": "GET", "url": "{{baseUrl}}/freelancers?page=1&limit=20" } },
+        {
+          "name": "Update My Freelancer Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/freelancers/me",
+            "body": { "mode": "raw", "raw": "{\n  \"headline\": \"Full-Stack Angular & Node.js Developer\",\n  \"hourlyRate\": 1200\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Marketplace & Contracts",
+      "item": [
+        { "name": "Browse Projects", "request": { "method": "GET", "url": "{{baseUrl}}/projects?page=1&limit=20" } },
+        {
+          "name": "Create Project (Client)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/projects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"REPLACE_WITH_CATEGORY_UUID\",\n  \"title\": \"Build Angular Dashboard\",\n  \"description\": \"Complete responsive dashboard with charts and authentication.\",\n  \"budgetMin\": 10000,\n  \"budgetMax\": 25000\n}"
+            }
+          }
+        },
+        {
+          "name": "My Contracts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/contracts"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unique Modules",
+      "item": [
+        { "name": "Talent Arena Challenges", "request": { "method": "GET", "url": "{{baseUrl}}/challenges" } },
+        { "name": "Bounty Board", "request": { "method": "GET", "url": "{{baseUrl}}/bounties" } },
+        { "name": "Bounty Leaderboard", "request": { "method": "GET", "url": "{{baseUrl}}/bounties/leaderboard" } },
+        { "name": "Skill Exchanges", "request": { "method": "GET", "url": "{{baseUrl}}/skill-exchanges" } },
+        { "name": "Project Showcase", "request": { "method": "GET", "url": "{{baseUrl}}/showcase" } },
+        { "name": "Community Posts", "request": { "method": "GET", "url": "{{baseUrl}}/community/posts" } },
+        { "name": "Learning Courses", "request": { "method": "GET", "url": "{{baseUrl}}/learning/courses" } }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Admin Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/overview"
+          }
+        },
+        {
+          "name": "Admin Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/users?page=1&limit=50"
+          }
+        },
+        {
+          "name": "Admin Activity Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/activity-logs"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -77,6 +77,12 @@ export const routes: Routes = [
       import('./features/passport/passport.component').then((m) => m.PassportComponent),
   },
   {
+    path: 'freelancer/profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/freelancer/profile-editor.component').then((m) => m.FreelancerProfileEditorComponent),
+  },
+  {
     path: 'client/projects/new',
     canActivate: [authGuard],
     loadComponent: () =>

@@ -208,4 +208,38 @@ export class ApiService {
   }) {
     return this.http.post<ApiResponse<any>>(`${this.base}/rescue-requests`, payload);
   }
+
+  getMe() {
+    return this.http.get<ApiResponse<any>>(`${this.base}/auth/me`);
+  }
+
+  updateFreelancerProfile(payload: {
+    headline?: string;
+    bio?: string;
+    hourlyRate?: number;
+    yearsExperience?: number;
+    githubUrl?: string;
+    linkedinUrl?: string;
+    portfolioUrl?: string;
+  }) {
+    return this.http.patch<ApiResponse<any>>(`${this.base}/freelancers/me`, payload);
+  }
+
+  updateAvailability(payload: {
+    status: 'AVAILABLE' | 'PARTIALLY_AVAILABLE' | 'BUSY' | 'NOT_AVAILABLE';
+    hoursPerWeek: number;
+    note?: string;
+  }) {
+    return this.http.put<ApiResponse<any>>(`${this.base}/freelancers/me/availability`, payload);
+  }
+
+  addPortfolioItem(payload: {
+    title: string;
+    description: string;
+    projectUrl?: string;
+    repoUrl?: string;
+    techStack?: string[];
+  }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/freelancers/me/portfolio`, payload);
+  }
 }
