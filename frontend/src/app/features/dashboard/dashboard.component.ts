@@ -73,6 +73,7 @@ import { ApiService } from '../../services/api.service';
           <a routerLink="/talent-arena" class="btn btn-outline">Talent Arena</a>
           <a routerLink="/bounties" class="btn btn-outline">Bounty Board</a>
           <a routerLink="/trial-tasks" class="btn btn-outline">Trial Tasks</a>
+          <a routerLink="/rescue" class="btn btn-outline">Project Rescue</a>
           <a routerLink="/skill-exchange" class="btn btn-outline">Skill Exchange</a>
           <a routerLink="/learning" class="btn btn-outline">Learning Hub</a>
           <a routerLink="/community" class="btn btn-outline">Community</a>

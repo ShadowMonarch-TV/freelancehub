@@ -195,4 +195,17 @@ export class ApiService {
   submitTrialWork(trialTaskId: string, payload: { submissionNote: string; submissionUrl?: string }) {
     return this.http.post<ApiResponse<any>>(`${this.base}/trial-tasks/${trialTaskId}/submissions`, payload);
   }
+
+  getRescueRequests() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/rescue-requests`);
+  }
+
+  createRescueRequest(payload: {
+    projectId: string;
+    completedWorkSummary: string;
+    remainingWorkSummary: string;
+    preservedMilestoneNotes?: string;
+  }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/rescue-requests`, payload);
+  }
 }
