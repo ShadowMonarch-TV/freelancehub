@@ -1,0 +1,70 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
+
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
+  },
+  {
+    path: 'projects',
+    loadComponent: () =>
+      import('./features/marketplace/projects.component').then((m) => m.MarketplaceProjectsComponent),
+  },
+  {
+    path: 'freelancers',
+    loadComponent: () =>
+      import('./features/marketplace/freelancers.component').then((m) => m.MarketplaceFreelancersComponent),
+  },
+  {
+    path: 'talent-arena',
+    loadComponent: () =>
+      import('./features/talent-arena/talent-arena.component').then((m) => m.TalentArenaComponent),
+  },
+  {
+    path: 'bounties',
+    loadComponent: () =>
+      import('./features/bounty-board/bounty-board.component').then((m) => m.BountyBoardComponent),
+  },
+  {
+    path: 'community',
+    loadComponent: () =>
+      import('./features/community/community.component').then((m) => m.CommunityComponent),
+  },
+  {
+    path: 'showcase',
+    loadComponent: () =>
+      import('./features/showcase/showcase.component').then((m) => m.ShowcaseComponent),
+  },
+  {
+    path: 'learning',
+    loadComponent: () =>
+      import('./features/learning/learning.component').then((m) => m.LearningComponent),
+  },
+  {
+    path: 'auth/login',
+    loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: 'auth/register',
+    loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent),
+  },
+  {
+    path: 'passport/:slug',
+    loadComponent: () =>
+      import('./features/passport/passport.component').then((m) => m.PassportComponent),
+  },
+  {
+    path: 'client/projects/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/client/post-project.component').then((m) => m.PostProjectComponent),
+  },
+  {
+    path: 'dashboard',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+  },
+  { path: '**', redirectTo: '' },
+];

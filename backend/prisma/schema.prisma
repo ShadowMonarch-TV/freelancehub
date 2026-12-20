@@ -1,0 +1,1260 @@
+// FreelanceHub — Normalized PostgreSQL Prisma Schema
+// Tagline: Where Skills Become Opportunities
+// Policy: 100% AI-Free Platform (deterministic queries & rule-based scoring)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserRole {
+  ADMIN
+  CLIENT
+  FREELANCER
+}
+
+enum SkillProficiency {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum ProjectStatus {
+  DRAFT
+  OPEN
+  IN_PROGRESS
+  RESCUE_NEEDED
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+}
+
+enum ProposalStatus {
+  SUBMITTED
+  SHORTLISTED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ContractStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  SUBMITTED
+  REVISION_REQUESTED
+  APPROVED
+  CANCELLED
+}
+
+enum PaymentPurpose {
+  MILESTONE
+  TRIAL_TASK
+  BOUNTY
+  REFERRAL_REWARD
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum TransactionType {
+  ORDER_CREATED
+  PAYMENT_CAPTURED
+  PAYMENT_FAILED
+  REFUND_INITIATED
+  REFUND_COMPLETED
+  WEBHOOK_EVENT
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED_CLIENT
+  RESOLVED_FREELANCER
+  RESOLVED_SPLIT
+  CLOSED
+}
+
+enum ConversationType {
+  DIRECT
+  CONTRACT
+  RESCUE
+}
+
+enum ChallengeStatus {
+  DRAFT
+  OPEN
+  JUDGING
+  COMPLETED
+  CANCELLED
+}
+
+enum TrialTaskStatus {
+  OPEN
+  INVITED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REVISION_REQUESTED
+  REJECTED
+}
+
+enum BountyStatus {
+  OPEN
+  ASSIGNED
+  SUBMITTED
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum RescueStatus {
+  OPEN
+  UNDER_REVIEW
+  ASSIGNED
+  TRANSFERRED
+  COMPLETED
+  CANCELLED
+}
+
+enum ExchangeStatus {
+  OPEN
+  MATCHED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum AvailabilityState {
+  AVAILABLE
+  PARTIALLY_AVAILABLE
+  BUSY
+  NOT_AVAILABLE
+}
+
+enum LeaderboardPeriod {
+  WEEKLY
+  MONTHLY
+  ALL_TIME
+  RISING
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ReportTargetType {
+  USER
+  PROJECT
+  COMMUNITY_POST
+  SHOWCASE_PROJECT
+  COMMENT
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  ACTION_TAKEN
+  DISMISSED
+}
+
+enum ReferralStatus {
+  REGISTERED
+  QUALIFIED
+  REWARDED
+  EXPIRED
+}
+
+// ============================================================================
+// USER MANAGEMENT
+// ============================================================================
+
+model User {
+  id                 String    @id @default(uuid()) @db.Uuid
+  email              String    @unique @db.VarChar(255)
+  passwordHash       String    @map("password_hash")
+  firstName          String    @map("first_name") @db.VarChar(100)
+  lastName           String    @map("last_name") @db.VarChar(100)
+  role               UserRole  @default(FREELANCER)
+  avatarUrl          String?   @map("avatar_url")
+  phone              String?   @db.VarChar(30)
+  country            String?   @db.VarChar(100)
+  isEmailVerified    Boolean   @default(false) @map("is_email_verified")
+  isActive           Boolean   @default(true) @map("is_active")
+  passwordResetToken String?   @map("password_reset_token")
+  passwordResetExp   DateTime? @map("password_reset_exp")
+  referralCode       String    @unique @map("referral_code") @db.VarChar(32)
+  lastLoginAt        DateTime? @map("last_login_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  clientProfile      ClientProfile?
+  freelancerProfile  FreelancerProfile?
+  refreshTokens      RefreshToken[]
+  savedProjects      SavedProject[]
+  paymentsMade       Payment[]                 @relation("PayerPayments")
+  paymentsReceived   Payment[]                 @relation("PayeePayments")
+  reviewsGiven       Review[]                  @relation("ReviewerReviews")
+  reviewsReceived    Review[]                  @relation("RevieweeReviews")
+  disputesRaised     Dispute[]                 @relation("DisputeRaisedBy")
+  disputesResolved   Dispute[]                 @relation("DisputeResolvedBy")
+  conversationMember ConversationParticipant[]
+  messagesSent       Message[]
+  notifications      Notification[]
+  filesUploaded      ProjectFile[]
+  tasksAssigned      CollaborationTask[]       @relation("TaskAssignee")
+  skillExchanges     SkillExchange[]
+  exchangeRequests   SkillExchangeRequest[]
+  courseProgress     CourseProgress[]
+  certificates       Certificate[]
+  communityPosts     CommunityPost[]
+  comments           Comment[]
+  likes              Like[]
+  reportsFiled       Report[]                  @relation("ReporterReports")
+  reportsReviewed    Report[]                  @relation("ReportReviewer")
+  referralsSent      Referral[]                @relation("ReferrerRelation")
+  referralReceived   Referral?                 @relation("ReferredUserRelation")
+  activityLogs       ActivityLog[]
+
+  @@index([role, isActive])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model ClientProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  companyName String?  @map("company_name") @db.VarChar(150)
+  website     String?  @db.VarChar(255)
+  industry    String?  @db.VarChar(100)
+  bio         String?  @db.Text
+  totalSpent  Decimal  @default(0) @map("total_spent") @db.Decimal(12, 2)
+  avgRating   Decimal  @default(0) @map("avg_rating") @db.Decimal(3, 2)
+  reviewCount Int      @default(0) @map("review_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects       Project[]
+  contracts      Contract[]
+  trialTasks     TrialTask[]
+  bountyTasks    BountyTask[]
+  rescueRequests RescueRequest[]
+
+  @@map("client_profiles")
+}
+
+model FreelancerProfile {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  headline           String?  @db.VarChar(200)
+  bio                String?  @db.Text
+  hourlyRate         Decimal? @map("hourly_rate") @db.Decimal(10, 2)
+  yearsExperience    Int      @default(0) @map("years_experience")
+  githubUrl          String?  @map("github_url")
+  linkedinUrl        String?  @map("linkedin_url")
+  portfolioUrl       String?  @map("portfolio_url")
+  totalEarnings      Decimal  @default(0) @map("total_earnings") @db.Decimal(12, 2)
+  completedContracts Int      @default(0) @map("completed_contracts")
+  avgRating          Decimal  @default(0) @map("avg_rating") @db.Decimal(3, 2)
+  reviewCount        Int      @default(0) @map("review_count")
+  reputationScore    Decimal  @default(0) @map("reputation_score") @db.Decimal(10, 2)
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  user                 User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills               FreelancerSkill[]
+  portfolioItems       PortfolioItem[]
+  proposals            Proposal[]
+  contracts            Contract[]
+  challengeSubmissions ChallengeSubmission[]
+  achievements         FreelancerAchievement[]
+  trialSubmissions     TrialSubmission[]
+  passport             Passport?
+  bountyApplications   BountyApplication[]
+  assignedBounties     BountyTask[]            @relation("AssignedBountyFreelancer")
+  availability         AvailabilityStatus?
+  showcaseProjects     ShowcaseProject[]
+  leaderboardScores    LeaderboardScore[]
+  rescuesTaken         RescueRequest[]         @relation("RescueReplacementFreelancer")
+
+  @@index([hourlyRate])
+  @@index([avgRating])
+  @@index([reputationScore])
+  @@map("freelancer_profiles")
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(80)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  freelancers FreelancerSkill[]
+  projects    ProjectSkill[]
+
+  @@map("skills")
+}
+
+model FreelancerSkill {
+  id           String           @id @default(uuid()) @db.Uuid
+  freelancerId String           @map("freelancer_id") @db.Uuid
+  skillId      String           @map("skill_id") @db.Uuid
+  proficiency  SkillProficiency @default(INTERMEDIATE)
+  yearsUsed    Int              @default(0) @map("years_used")
+  createdAt    DateTime         @default(now()) @map("created_at")
+
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+  skill      Skill             @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([freelancerId, skillId])
+  @@index([skillId])
+  @@map("freelancer_skills")
+}
+
+model PortfolioItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  freelancerId String   @map("freelancer_id") @db.Uuid
+  title        String   @db.VarChar(150)
+  description  String   @db.Text
+  imageUrl     String?  @map("image_url")
+  projectUrl   String?  @map("project_url")
+  repoUrl      String?  @map("repo_url")
+  techStack    String[] @default([]) @map("tech_stack")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+
+  @@index([freelancerId])
+  @@map("portfolio_items")
+}
+
+// ============================================================================
+// MARKETPLACE
+// ============================================================================
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(100)
+  slug        String   @unique @db.VarChar(120)
+  description String?  @db.Text
+  icon        String?  @db.VarChar(60)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  projects       Project[]
+  challenges     Challenge[]
+  courses        LearningCourse[]
+  communityPosts CommunityPost[]
+
+  @@map("categories")
+}
+
+model Project {
+  id          String        @id @default(uuid()) @db.Uuid
+  clientId    String        @map("client_id") @db.Uuid
+  categoryId  String        @map("category_id") @db.Uuid
+  title       String        @db.VarChar(200)
+  slug        String        @unique @db.VarChar(240)
+  description String        @db.Text
+  budgetMin   Decimal       @map("budget_min") @db.Decimal(12, 2)
+  budgetMax   Decimal       @map("budget_max") @db.Decimal(12, 2)
+  currency    String        @default("INR") @db.VarChar(10)
+  deadline    DateTime?
+  status      ProjectStatus @default(OPEN)
+  isFeatured  Boolean       @default(false) @map("is_featured")
+  viewCount   Int           @default(0) @map("view_count")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  client         ClientProfile   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  skills         ProjectSkill[]
+  proposals      Proposal[]
+  contract       Contract?
+  savedBy        SavedProject[]
+  rescueRequests RescueRequest[]
+
+  @@index([clientId])
+  @@index([categoryId])
+  @@index([status, createdAt])
+  @@map("projects")
+}
+
+model ProjectSkill {
+  id        String @id @default(uuid()) @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+  skillId   String @map("skill_id") @db.Uuid
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, skillId])
+  @@index([skillId])
+  @@map("project_skills")
+}
+
+model SavedProject {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+  @@map("saved_projects")
+}
+
+model Proposal {
+  id             String         @id @default(uuid()) @db.Uuid
+  projectId      String         @map("project_id") @db.Uuid
+  freelancerId   String         @map("freelancer_id") @db.Uuid
+  coverLetter    String         @map("cover_letter") @db.Text
+  proposedAmount Decimal        @map("proposed_amount") @db.Decimal(12, 2)
+  estimatedDays  Int            @map("estimated_days")
+  status         ProposalStatus @default(SUBMITTED)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  project    Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, freelancerId])
+  @@index([projectId, status])
+  @@index([freelancerId, status])
+  @@map("proposals")
+}
+
+model Contract {
+  id           String         @id @default(uuid()) @db.Uuid
+  projectId    String         @unique @map("project_id") @db.Uuid
+  clientId     String         @map("client_id") @db.Uuid
+  freelancerId String         @map("freelancer_id") @db.Uuid
+  title        String         @db.VarChar(200)
+  totalAmount  Decimal        @map("total_amount") @db.Decimal(12, 2)
+  currency     String         @default("INR") @db.VarChar(10)
+  meetingUrl   String?        @map("meeting_url")
+  sharedNotes  String?        @map("shared_notes") @db.Text
+  status       ContractStatus @default(ACTIVE)
+  startedAt    DateTime       @default(now()) @map("started_at")
+  completedAt  DateTime?      @map("completed_at")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  project            Project             @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  client             ClientProfile       @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  freelancer         FreelancerProfile   @relation(fields: [freelancerId], references: [id], onDelete: Restrict)
+  milestones         Milestone[]
+  payments           Payment[]
+  disputes           Dispute[]
+  reviews            Review[]
+  conversations      Conversation[]
+  projectFiles       ProjectFile[]
+  collaborationTasks CollaborationTask[]
+
+  @@index([clientId, status])
+  @@index([freelancerId, status])
+  @@map("contracts")
+}
+
+model Milestone {
+  id             String          @id @default(uuid()) @db.Uuid
+  contractId     String          @map("contract_id") @db.Uuid
+  title          String          @db.VarChar(200)
+  description    String          @db.Text
+  amount         Decimal         @db.Decimal(12, 2)
+  dueDate        DateTime        @map("due_date")
+  status         MilestoneStatus @default(PENDING)
+  submissionNote String?         @map("submission_note") @db.Text
+  submissionUrl  String?         @map("submission_url")
+  revisionNote   String?         @map("revision_note") @db.Text
+  sortOrder      Int             @default(1) @map("sort_order")
+  submittedAt    DateTime?       @map("submitted_at")
+  approvedAt     DateTime?       @map("approved_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  contract Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@index([contractId, status])
+  @@index([dueDate])
+  @@map("milestones")
+}
+
+model Review {
+  id         String   @id @default(uuid()) @db.Uuid
+  contractId String   @map("contract_id") @db.Uuid
+  reviewerId String   @map("reviewer_id") @db.Uuid
+  revieweeId String   @map("reviewee_id") @db.Uuid
+  rating     Int
+  comment    String   @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  reviewer User     @relation("ReviewerReviews", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewee User     @relation("RevieweeReviews", fields: [revieweeId], references: [id], onDelete: Cascade)
+
+  @@unique([contractId, reviewerId])
+  @@index([revieweeId])
+  @@map("reviews")
+}
+
+// ============================================================================
+// PAYMENTS, INVOICES & DISPUTES (RAZORPAY TEST MODE)
+// ============================================================================
+
+model Payment {
+  id                String         @id @default(uuid()) @db.Uuid
+  payerId           String         @map("payer_id") @db.Uuid
+  payeeId           String         @map("payee_id") @db.Uuid
+  contractId        String?        @map("contract_id") @db.Uuid
+  milestoneId       String?        @map("milestone_id") @db.Uuid
+  trialTaskId       String?        @map("trial_task_id") @db.Uuid
+  bountyId          String?        @map("bounty_id") @db.Uuid
+  purpose           PaymentPurpose
+  amount            Decimal        @db.Decimal(12, 2)
+  currency          String         @default("INR") @db.VarChar(10)
+  razorpayOrderId   String?        @unique @map("razorpay_order_id") @db.VarChar(120)
+  razorpayPaymentId String?        @unique @map("razorpay_payment_id") @db.VarChar(120)
+  razorpaySignature String?        @map("razorpay_signature")
+  status            PaymentStatus  @default(PENDING)
+  paidAt            DateTime?      @map("paid_at")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  payer        User          @relation("PayerPayments", fields: [payerId], references: [id], onDelete: Restrict)
+  payee        User          @relation("PayeePayments", fields: [payeeId], references: [id], onDelete: Restrict)
+  contract     Contract?     @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  milestone    Milestone?    @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  trialTask    TrialTask?    @relation(fields: [trialTaskId], references: [id], onDelete: SetNull)
+  bounty       BountyTask?   @relation(fields: [bountyId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+  invoice      Invoice?
+
+  @@index([payerId, status])
+  @@index([payeeId, status])
+  @@index([contractId])
+  @@map("payments")
+}
+
+model Transaction {
+  id          String          @id @default(uuid()) @db.Uuid
+  paymentId   String          @map("payment_id") @db.Uuid
+  eventType   TransactionType @map("event_type")
+  amount      Decimal         @db.Decimal(12, 2)
+  currency    String          @default("INR") @db.VarChar(10)
+  externalRef String?         @map("external_ref") @db.VarChar(150)
+  payload     Json?
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentId, eventType])
+  @@map("transactions")
+}
+
+model Invoice {
+  id            String   @id @default(uuid()) @db.Uuid
+  paymentId     String   @unique @map("payment_id") @db.Uuid
+  invoiceNumber String   @unique @map("invoice_number") @db.VarChar(60)
+  subtotal      Decimal  @db.Decimal(12, 2)
+  taxAmount     Decimal  @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount   Decimal  @map("total_amount") @db.Decimal(12, 2)
+  issuedAt      DateTime @default(now()) @map("issued_at")
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@map("invoices")
+}
+
+model Dispute {
+  id         String        @id @default(uuid()) @db.Uuid
+  contractId String        @map("contract_id") @db.Uuid
+  raisedById String        @map("raised_by_id") @db.Uuid
+  resolvedBy String?       @map("resolved_by") @db.Uuid
+  reason     String        @db.VarChar(200)
+  details    String        @db.Text
+  resolution String?       @db.Text
+  status     DisputeStatus @default(OPEN)
+  resolvedAt DateTime?     @map("resolved_at")
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  raiser   User     @relation("DisputeRaisedBy", fields: [raisedById], references: [id], onDelete: Restrict)
+  resolver User?    @relation("DisputeResolvedBy", fields: [resolvedBy], references: [id], onDelete: SetNull)
+
+  @@index([contractId])
+  @@index([status])
+  @@map("disputes")
+}
+
+// ============================================================================
+// COMMUNICATION & COLLABORATION
+// ============================================================================
+
+model Conversation {
+  id         String           @id @default(uuid()) @db.Uuid
+  contractId String?          @map("contract_id") @db.Uuid
+  title      String?          @db.VarChar(150)
+  type       ConversationType @default(DIRECT)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+
+  contract     Contract?                 @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@index([contractId])
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @map("conversation_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  lastReadAt     DateTime? @map("last_read_at")
+  joinedAt       DateTime  @default(now()) @map("joined_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  senderId       String   @map("sender_id") @db.Uuid
+  content        String   @db.Text
+  attachmentUrl  String?  @map("attachment_url")
+  attachmentName String?  @map("attachment_name") @db.VarChar(255)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String    @db.VarChar(60)
+  title     String    @db.VarChar(160)
+  body      String    @db.Text
+  linkUrl   String?   @map("link_url")
+  isRead    Boolean   @default(false) @map("is_read")
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model ProjectFile {
+  id              String   @id @default(uuid()) @db.Uuid
+  contractId      String?  @map("contract_id") @db.Uuid
+  rescueRequestId String?  @map("rescue_request_id") @db.Uuid
+  uploaderId      String   @map("uploader_id") @db.Uuid
+  fileName        String   @map("file_name") @db.VarChar(255)
+  mimeType        String   @map("mime_type") @db.VarChar(120)
+  sizeBytes       Int      @map("size_bytes")
+  cloudinaryId    String   @map("cloudinary_id") @db.VarChar(255)
+  url             String
+  isPrivate       Boolean  @default(true) @map("is_private")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  contract      Contract?      @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  rescueRequest RescueRequest? @relation(fields: [rescueRequestId], references: [id], onDelete: Cascade)
+  uploader      User           @relation(fields: [uploaderId], references: [id], onDelete: Restrict)
+
+  @@index([contractId])
+  @@index([rescueRequestId])
+  @@map("project_files")
+}
+
+model CollaborationTask {
+  id          String     @id @default(uuid()) @db.Uuid
+  contractId  String     @map("contract_id") @db.Uuid
+  assigneeId  String?    @map("assignee_id") @db.Uuid
+  title       String     @db.VarChar(180)
+  description String?    @db.Text
+  status      TaskStatus @default(TODO)
+  dueDate     DateTime?  @map("due_date")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  assignee User?    @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([contractId, status])
+  @@map("collaboration_tasks")
+}
+
+// ============================================================================
+// TALENT ARENA & REPUTATION
+// ============================================================================
+
+model Challenge {
+  id                   String          @id @default(uuid()) @db.Uuid
+  categoryId           String          @map("category_id") @db.Uuid
+  title                String          @db.VarChar(200)
+  slug                 String          @unique @db.VarChar(220)
+  description          String          @db.Text
+  rules                String          @db.Text
+  prizePool            Decimal         @default(0) @map("prize_pool") @db.Decimal(12, 2)
+  registrationDeadline DateTime        @map("registration_deadline")
+  submissionDeadline   DateTime        @map("submission_deadline")
+  status               ChallengeStatus @default(OPEN)
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+
+  category    Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  submissions ChallengeSubmission[]
+
+  @@index([categoryId])
+  @@index([status, submissionDeadline])
+  @@map("challenges")
+}
+
+model ChallengeSubmission {
+  id           String   @id @default(uuid()) @db.Uuid
+  challengeId  String   @map("challenge_id") @db.Uuid
+  freelancerId String   @map("freelancer_id") @db.Uuid
+  title        String   @db.VarChar(200)
+  summary      String   @db.Text
+  fileUrl      String?  @map("file_url")
+  repoUrl      String?  @map("repo_url")
+  demoUrl      String?  @map("demo_url")
+  submittedAt  DateTime @default(now()) @map("submitted_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  challenge  Challenge          @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  freelancer FreelancerProfile  @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+  result     ChallengeResult?
+
+  @@unique([challengeId, freelancerId])
+  @@index([challengeId])
+  @@map("challenge_submissions")
+}
+
+model ChallengeResult {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @unique @map("submission_id") @db.Uuid
+  score        Decimal  @db.Decimal(6, 2)
+  rank         Int
+  judgeNotes   String?  @map("judge_notes") @db.Text
+  badgeAwarded String?  @map("badge_awarded") @db.VarChar(120)
+  evaluatedAt  DateTime @default(now()) @map("evaluated_at")
+
+  submission ChallengeSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([rank])
+  @@map("challenge_results")
+}
+
+model Achievement {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(80)
+  name        String   @db.VarChar(120)
+  description String   @db.Text
+  iconUrl     String?  @map("icon_url")
+  points      Int      @default(10)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  awardedTo FreelancerAchievement[]
+
+  @@map("achievements")
+}
+
+model FreelancerAchievement {
+  id            String   @id @default(uuid()) @db.Uuid
+  freelancerId  String   @map("freelancer_id") @db.Uuid
+  achievementId String   @map("achievement_id") @db.Uuid
+  awardedAt     DateTime @default(now()) @map("awarded_at")
+
+  freelancer  FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+  achievement Achievement       @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([freelancerId, achievementId])
+  @@map("freelancer_achievements")
+}
+
+model LeaderboardScore {
+  id           String            @id @default(uuid()) @db.Uuid
+  freelancerId String            @map("freelancer_id") @db.Uuid
+  periodType   LeaderboardPeriod @map("period_type")
+  periodKey    String            @map("period_key") @db.VarChar(20)
+  score        Decimal           @db.Decimal(10, 2)
+  rank         Int?
+  breakdown    Json?
+  computedAt   DateTime          @default(now()) @map("computed_at")
+
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+
+  @@unique([freelancerId, periodType, periodKey])
+  @@index([periodType, periodKey, score])
+  @@map("leaderboard_scores")
+}
+
+// ============================================================================
+// SPECIAL DIFFERENTIATING MODULES
+// ============================================================================
+
+model TrialTask {
+  id            String          @id @default(uuid()) @db.Uuid
+  clientId      String          @map("client_id") @db.Uuid
+  title         String          @db.VarChar(200)
+  requirements  String          @db.Text
+  paymentAmount Decimal         @map("payment_amount") @db.Decimal(10, 2)
+  currency      String          @default("INR") @db.VarChar(10)
+  deadline      DateTime
+  status        TrialTaskStatus @default(OPEN)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  client      ClientProfile     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  submissions TrialSubmission[]
+  payments    Payment[]
+
+  @@index([clientId, status])
+  @@map("trial_tasks")
+}
+
+model TrialSubmission {
+  id             String           @id @default(uuid()) @db.Uuid
+  trialTaskId    String           @map("trial_task_id") @db.Uuid
+  freelancerId   String           @map("freelancer_id") @db.Uuid
+  submissionNote String           @map("submission_note") @db.Text
+  submissionUrl  String?          @map("submission_url")
+  status         SubmissionStatus @default(SUBMITTED)
+  reviewFeedback String?          @map("review_feedback") @db.Text
+  submittedAt    DateTime         @default(now()) @map("submitted_at")
+  reviewedAt     DateTime?        @map("reviewed_at")
+
+  trialTask  TrialTask         @relation(fields: [trialTaskId], references: [id], onDelete: Cascade)
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+
+  @@unique([trialTaskId, freelancerId])
+  @@map("trial_submissions")
+}
+
+model Passport {
+  id           String   @id @default(uuid()) @db.Uuid
+  freelancerId String   @unique @map("freelancer_id") @db.Uuid
+  slug         String   @unique @db.VarChar(120)
+  isPublic     Boolean  @default(true) @map("is_public")
+  qrPayload    String   @map("qr_payload")
+  customBio    String?  @map("custom_bio") @db.Text
+  viewCount    Int      @default(0) @map("view_count")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+
+  @@map("passports")
+}
+
+model BountyTask {
+  id                   String       @id @default(uuid()) @db.Uuid
+  clientId             String       @map("client_id") @db.Uuid
+  assignedFreelancerId String?      @map("assigned_freelancer_id") @db.Uuid
+  title                String       @db.VarChar(200)
+  description          String       @db.Text
+  rewardAmount         Decimal      @map("reward_amount") @db.Decimal(10, 2)
+  currency             String       @default("INR") @db.VarChar(10)
+  deadline             DateTime
+  status               BountyStatus @default(OPEN)
+  createdAt            DateTime     @default(now()) @map("created_at")
+  updatedAt            DateTime     @updatedAt @map("updated_at")
+
+  client             ClientProfile       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignedFreelancer FreelancerProfile?  @relation("AssignedBountyFreelancer", fields: [assignedFreelancerId], references: [id], onDelete: SetNull)
+  applications       BountyApplication[]
+  payments           Payment[]
+
+  @@index([clientId, status])
+  @@index([status, deadline])
+  @@map("bounty_tasks")
+}
+
+model BountyApplication {
+  id            String           @id @default(uuid()) @db.Uuid
+  bountyId      String           @map("bounty_id") @db.Uuid
+  freelancerId  String           @map("freelancer_id") @db.Uuid
+  pitch         String           @db.Text
+  submissionUrl String?          @map("submission_url")
+  status        SubmissionStatus @default(SUBMITTED)
+  appliedAt     DateTime         @default(now()) @map("applied_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  bounty     BountyTask        @relation(fields: [bountyId], references: [id], onDelete: Cascade)
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+
+  @@unique([bountyId, freelancerId])
+  @@map("bounty_applications")
+}
+
+model AvailabilityStatus {
+  id            String            @id @default(uuid()) @db.Uuid
+  freelancerId  String            @unique @map("freelancer_id") @db.Uuid
+  status        AvailabilityState @default(AVAILABLE)
+  hoursPerWeek  Int               @default(30) @map("hours_per_week")
+  availableFrom DateTime?         @map("available_from")
+  note          String?           @db.VarChar(255)
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+
+  @@map("availability_status")
+}
+
+model RescueRequest {
+  id                      String       @id @default(uuid()) @db.Uuid
+  projectId               String       @map("project_id") @db.Uuid
+  clientId                String       @map("client_id") @db.Uuid
+  replacementFreelancerId String?      @map("replacement_freelancer_id") @db.Uuid
+  completedWorkSummary    String       @map("completed_work_summary") @db.Text
+  remainingWorkSummary    String       @map("remaining_work_summary") @db.Text
+  preservedMilestoneNotes String?      @map("preserved_milestone_notes") @db.Text
+  status                  RescueStatus @default(OPEN)
+  createdAt               DateTime     @default(now()) @map("created_at")
+  updatedAt               DateTime     @updatedAt @map("updated_at")
+
+  project               Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  client                ClientProfile      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  replacementFreelancer FreelancerProfile? @relation("RescueReplacementFreelancer", fields: [replacementFreelancerId], references: [id], onDelete: SetNull)
+  files                 ProjectFile[]
+
+  @@index([projectId, status])
+  @@map("rescue_requests")
+}
+
+model SkillExchange {
+  id            String         @id @default(uuid()) @db.Uuid
+  ownerId       String         @map("owner_id") @db.Uuid
+  title         String         @db.VarChar(180)
+  offeredSkill  String         @map("offered_skill") @db.VarChar(100)
+  wantedSkill   String         @map("wanted_skill") @db.VarChar(100)
+  description   String         @db.Text
+  status        ExchangeStatus @default(OPEN)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  owner    User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  requests SkillExchangeRequest[]
+
+  @@index([status, createdAt])
+  @@map("skill_exchanges")
+}
+
+model SkillExchangeRequest {
+  id          String        @id @default(uuid()) @db.Uuid
+  exchangeId  String        @map("exchange_id") @db.Uuid
+  requesterId String        @map("requester_id") @db.Uuid
+  message     String        @db.Text
+  status      RequestStatus @default(PENDING)
+  ownerReview String?       @map("owner_review") @db.Text
+  partnerRev  String?       @map("partner_review") @db.Text
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  exchange  SkillExchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  requester User          @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@unique([exchangeId, requesterId])
+  @@map("skill_exchange_requests")
+}
+
+model ShowcaseProject {
+  id           String   @id @default(uuid()) @db.Uuid
+  freelancerId String   @map("freelancer_id") @db.Uuid
+  title        String   @db.VarChar(200)
+  description  String   @db.Text
+  screenshots  String[] @default([])
+  techStack    String[] @default([]) @map("tech_stack")
+  githubUrl    String?  @map("github_url")
+  liveDemoUrl  String?  @map("live_demo_url")
+  likeCount    Int      @default(0) @map("like_count")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  freelancer FreelancerProfile @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+  comments   Comment[]
+  likes      Like[]
+
+  @@index([freelancerId])
+  @@index([createdAt])
+  @@map("showcase_projects")
+}
+
+// ============================================================================
+// LEARNING SYSTEM
+// ============================================================================
+
+model LearningCourse {
+  id            String      @id @default(uuid()) @db.Uuid
+  categoryId    String      @map("category_id") @db.Uuid
+  title         String      @db.VarChar(200)
+  slug          String      @unique @db.VarChar(220)
+  description   String      @db.Text
+  level         CourseLevel @default(BEGINNER)
+  durationHours Int         @default(4) @map("duration_hours")
+  isPublished   Boolean     @default(true) @map("is_published")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  category     Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  modules      CourseModule[]
+  progress     CourseProgress[]
+  certificates Certificate[]
+
+  @@index([categoryId])
+  @@map("learning_courses")
+}
+
+model CourseModule {
+  id          String   @id @default(uuid()) @db.Uuid
+  courseId    String   @map("course_id") @db.Uuid
+  title       String   @db.VarChar(200)
+  content     String   @db.Text
+  assignment  String?  @db.Text
+  resourceUrl String?  @map("resource_url")
+  sortOrder   Int      @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  course LearningCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, sortOrder])
+  @@map("course_modules")
+}
+
+model CourseProgress {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  courseId           String    @map("course_id") @db.Uuid
+  completedModuleIds String[]  @default([]) @map("completed_module_ids")
+  progressPercent    Int       @default(0) @map("progress_percent")
+  assessmentScore    Decimal?  @map("assessment_score") @db.Decimal(5, 2)
+  completedAt        DateTime? @map("completed_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course LearningCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("course_progress")
+}
+
+model Certificate {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  courseId        String   @map("course_id") @db.Uuid
+  certificateCode String   @unique @map("certificate_code") @db.VarChar(80)
+  issuedAt        DateTime @default(now()) @map("issued_at")
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course LearningCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("certificates")
+}
+
+// ============================================================================
+// COMMUNITY, REFERRALS & ADMINISTRATION
+// ============================================================================
+
+model CommunityPost {
+  id         String   @id @default(uuid()) @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  title      String   @db.VarChar(220)
+  content    String   @db.Text
+  likeCount  Int      @default(0) @map("like_count")
+  isPinned   Boolean  @default(false) @map("is_pinned")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  category Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  comments Comment[]
+  likes    Like[]
+
+  @@index([categoryId, createdAt])
+  @@index([authorId])
+  @@map("community_posts")
+}
+
+model Comment {
+  id                String   @id @default(uuid()) @db.Uuid
+  authorId          String   @map("author_id") @db.Uuid
+  communityPostId   String?  @map("community_post_id") @db.Uuid
+  showcaseProjectId String?  @map("showcase_project_id") @db.Uuid
+  body              String   @db.Text
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  author          User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  communityPost   CommunityPost?   @relation(fields: [communityPostId], references: [id], onDelete: Cascade)
+  showcaseProject ShowcaseProject? @relation(fields: [showcaseProjectId], references: [id], onDelete: Cascade)
+
+  @@index([communityPostId])
+  @@index([showcaseProjectId])
+  @@map("comments")
+}
+
+model Like {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  communityPostId   String?  @map("community_post_id") @db.Uuid
+  showcaseProjectId String?  @map("showcase_project_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  communityPost   CommunityPost?   @relation(fields: [communityPostId], references: [id], onDelete: Cascade)
+  showcaseProject ShowcaseProject? @relation(fields: [showcaseProjectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, communityPostId])
+  @@unique([userId, showcaseProjectId])
+  @@map("likes")
+}
+
+model Report {
+  id          String           @id @default(uuid()) @db.Uuid
+  reporterId  String           @map("reporter_id") @db.Uuid
+  reviewerId  String?          @map("reviewer_id") @db.Uuid
+  targetType  ReportTargetType @map("target_type")
+  targetId    String           @map("target_id") @db.Uuid
+  reason      String           @db.VarChar(200)
+  details     String?          @db.Text
+  status      ReportStatus     @default(OPEN)
+  adminAction String?          @map("admin_action") @db.Text
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  reporter User  @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("ReportReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([status, targetType])
+  @@map("reports")
+}
+
+model Referral {
+  id             String         @id @default(uuid()) @db.Uuid
+  referrerId     String         @map("referrer_id") @db.Uuid
+  referredUserId String         @unique @map("referred_user_id") @db.Uuid
+  referralCode   String         @map("referral_code") @db.VarChar(32)
+  rewardAmount   Decimal        @default(0) @map("reward_amount") @db.Decimal(10, 2)
+  status         ReferralStatus @default(REGISTERED)
+  rewardedAt     DateTime?      @map("rewarded_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  referrer     User @relation("ReferrerRelation", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredUser User @relation("ReferredUserRelation", fields: [referredUserId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId, status])
+  @@map("referrals")
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(120)
+  entityType String   @map("entity_type") @db.VarChar(80)
+  entityId   String?  @map("entity_id") @db.VarChar(80)
+  metadata   Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([action, createdAt])
+  @@map("activity_logs")
+}
+
+model PlatformSetting {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(100)
+  value       Json
+  description String?  @db.Text
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_settings")
+}

@@ -1,0 +1,94 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+import { ApiResponse, Category, FreelancerSummary, ProjectSummary, Skill } from '../models/api.models';
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private readonly base = environment.apiUrl;
+
+  constructor(private http: HttpClient) {}
+
+  getHealth() {
+    return this.http.get<ApiResponse<{ status: string; database: string; aiFree: boolean }>>(`${this.base}/health`);
+  }
+
+  getCategories() {
+    return this.http.get<ApiResponse<Category[]>>(`${this.base}/categories`);
+  }
+
+  getSkills(search = '') {
+    const params = search ? new HttpParams().set('search', search) : undefined;
+    return this.http.get<ApiResponse<Skill[]>>(`${this.base}/skills`, { params });
+  }
+
+  getProjects(filters: { search?: string; categoryId?: string; page?: number; limit?: number } = {}) {
+    let params = new HttpParams().set('page', String(filters.page ?? 1)).set('limit', String(filters.limit ?? 12));
+    if (filters.search) params = params.set('search', filters.search);
+    if (filters.categoryId) params = params.set('categoryId', filters.categoryId);
+    return this.http.get<ApiResponse<ProjectSummary[]>>(`${this.base}/projects`, { params });
+  }
+
+  getFreelancers(filters: { search?: string; skillId?: string } = {}) {
+    let params = new HttpParams();
+    if (filters.search) params = params.set('search', filters.search);
+    if (filters.skillId) params = params.set('skillId', filters.skillId);
+    return this.http.get<ApiResponse<FreelancerSummary[]>>(`${this.base}/freelancers`, { params });
+  }
+
+  getChallenges() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/challenges`);
+  }
+
+  getBounties() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/bounties`);
+  }
+
+  getShowcase() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/showcase`);
+  }
+
+  getCommunityPosts() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/community/posts`);
+  }
+
+  getCourses() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/learning/courses`);
+  }
+
+  getContracts() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/contracts`);
+  }
+
+  getAdminOverview() {
+    return this.http.get<ApiResponse<any>>(`${this.base}/admin/overview`);
+  }
+
+  createProject(payload: {
+    categoryId: string;
+    title: string;
+    description: string;
+    budgetMin: number;
+    budgetMax: number;
+    currency?: string;
+    skillIds?: string[];
+  }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/projects`, payload);
+  }
+
+  getMyProjects() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/projects/mine`);
+  }
+
+  getMyProposals() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/proposals/mine`);
+  }
+
+  getMyPassport() {
+    return this.http.get<ApiResponse<any>>(`${this.base}/passports/me`);
+  }
+
+  getPublicPassport(slug: string) {
+    return this.http.get<ApiResponse<any>>(`${this.base}/passports/${slug}`);
+  }
+}

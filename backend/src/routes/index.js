@@ -1,0 +1,48 @@
+const express = require('express');
+const healthRoutes = require('./health.routes');
+const authRoutes = require('./auth.routes');
+const { categoriesRouter, skillsRouter } = require('./taxonomy.routes');
+const { freelancersRouter, clientsRouter } = require('./profile.routes');
+const projectRoutes = require('./project.routes');
+const proposalRoutes = require('./proposal.routes');
+const contractRoutes = require('./contract.routes');
+const paymentRoutes = require('./payment.routes');
+const challengeRoutes = require('./challenge.routes');
+const bountyRoutes = require('./bounty.routes');
+const trialRoutes = require('./trial.routes');
+const passportRoutes = require('./passport.routes');
+const rescueRoutes = require('./rescue.routes');
+const exchangeRoutes = require('./exchange.routes');
+const showcaseRoutes = require('./showcase.routes');
+const collaborationRoutes = require('./collaboration.routes');
+const communityRoutes = require('./community.routes');
+const learningRoutes = require('./learning.routes');
+const referralRoutes = require('./referral.routes');
+const adminRoutes = require('./admin.routes');
+
+const router = express.Router();
+
+router.use('/health', healthRoutes);
+router.use('/auth', authRoutes);
+router.use('/categories', categoriesRouter);
+router.use('/skills', skillsRouter);
+router.use('/freelancers', freelancersRouter);
+router.use('/clients', clientsRouter);
+router.use('/projects', projectRoutes);
+router.use('/proposals', proposalRoutes);
+router.use('/contracts', contractRoutes);
+router.use('/payments', paymentRoutes);
+router.use('/challenges', challengeRoutes);
+router.use('/bounties', bountyRoutes);
+router.use('/trial-tasks', trialRoutes);
+router.use('/passports', passportRoutes);
+router.use('/rescue-requests', rescueRoutes);
+router.use('/skill-exchanges', exchangeRoutes);
+router.use('/showcase', showcaseRoutes);
+router.use('/collaboration', collaborationRoutes);
+router.use('/community', communityRoutes);
+router.use('/learning', learningRoutes);
+router.use('/referrals', referralRoutes);
+router.use('/admin', adminRoutes);
+
+module.exports = router;
