@@ -32,6 +32,12 @@ export const routes: Routes = [
       import('./features/bounty-board/bounty-board.component').then((m) => m.BountyBoardComponent),
   },
   {
+    path: 'trial-tasks',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/trial-tasks/trial-tasks.component').then((m) => m.TrialTasksComponent),
+  },
+  {
     path: 'skill-exchange',
     loadComponent: () =>
       import('./features/skill-exchange/skill-exchange.component').then((m) => m.SkillExchangeComponent),

@@ -183,4 +183,16 @@ export class ApiService {
   createSkillExchange(payload: { title: string; offeredSkill: string; wantedSkill: string; description: string }) {
     return this.http.post<ApiResponse<any>>(`${this.base}/skill-exchanges`, payload);
   }
+
+  getTrialTasks() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/trial-tasks`);
+  }
+
+  createTrialTask(payload: { title: string; requirements: string; paymentAmount: number; deadline: string }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/trial-tasks`, payload);
+  }
+
+  submitTrialWork(trialTaskId: string, payload: { submissionNote: string; submissionUrl?: string }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/trial-tasks/${trialTaskId}/submissions`, payload);
+  }
 }
