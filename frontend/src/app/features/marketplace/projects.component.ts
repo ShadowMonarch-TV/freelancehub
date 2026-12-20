@@ -1,13 +1,14 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { Category, ProjectSummary } from '../../models/api.models';
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="container page-header">
       <h1>Browse Projects</h1>
@@ -42,7 +43,7 @@ import { Category, ProjectSummary } from '../../models/api.models';
               <p class="muted" style="margin:0 0 0.85rem;">{{ p.description | slice:0:140 }}...</p>
               <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
                 <strong>{{ p.currency }} {{ p.budgetMin }} – {{ p.budgetMax }}</strong>
-                <span class="muted">{{ p._count?.proposals || 0 }} proposals</span>
+                <a [routerLink]="['/projects', p.id]" style="color:var(--color-accent); font-weight:600;">View & Apply →</a>
               </div>
             </article>
           }

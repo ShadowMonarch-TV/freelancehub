@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('./features/marketplace/projects.component').then((m) => m.MarketplaceProjectsComponent),
   },
   {
+    path: 'projects/:id',
+    loadComponent: () =>
+      import('./features/marketplace/project-detail.component').then((m) => m.ProjectDetailComponent),
+  },
+  {
     path: 'freelancers',
     loadComponent: () =>
       import('./features/marketplace/freelancers.component').then((m) => m.MarketplaceFreelancersComponent),

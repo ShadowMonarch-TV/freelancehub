@@ -91,4 +91,25 @@ export class ApiService {
   getPublicPassport(slug: string) {
     return this.http.get<ApiResponse<any>>(`${this.base}/passports/${slug}`);
   }
+
+  getProjectById(id: string) {
+    return this.http.get<ApiResponse<any>>(`${this.base}/projects/${id}`);
+  }
+
+  submitProposal(payload: {
+    projectId: string;
+    coverLetter: string;
+    proposedAmount: number;
+    estimatedDays: number;
+  }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/proposals`, payload);
+  }
+
+  getProjectProposals(projectId: string) {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/proposals/project/${projectId}`);
+  }
+
+  hireProposal(proposalId: string) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/proposals/${proposalId}/hire`, {});
+  }
 }
