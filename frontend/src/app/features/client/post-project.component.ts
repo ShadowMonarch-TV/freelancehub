@@ -22,35 +22,48 @@ import { Category } from '../../models/api.models';
           <div class="badge" style="margin-bottom:1rem; padding:0.5rem 0.9rem;">{{ success() }}</div>
         }
 
-        <form [formGroup]="form" (ngSubmit)="submit()" style="display:grid; gap:0.9rem;">
+        <form [formGroup]="form" (ngSubmit)="submit()" style="display:grid; gap:0.95rem;">
           <div>
-            <label>Project Title</label>
+            <label>Project Title *</label>
             <input class="input" formControlName="title" placeholder="e.g. Build responsive Angular dashboard" />
+            @if (form.get('title')?.touched && form.get('title')?.invalid) {
+              <small style="color:#dc2626;">Title must be at least 5 characters.</small>
+            }
           </div>
+
           <div>
-            <label>Category</label>
+            <label>Category *</label>
             <select class="select" formControlName="categoryId">
               <option value="">Select category</option>
               @for (c of categories(); track c.id) {
                 <option [value]="c.id">{{ c.name }}</option>
               }
             </select>
+            @if (form.get('categoryId')?.touched && form.get('categoryId')?.invalid) {
+              <small style="color:#dc2626;">Please select a category.</small>
+            }
           </div>
+
           <div>
-            <label>Description</label>
+            <label>Description * <span class="muted" style="font-size:0.8rem;">({{ form.get('description')?.value?.length || 0 }} / min 20 chars)</span></label>
             <textarea class="textarea" rows="5" formControlName="description" placeholder="Outline deliverables, scope, and expectations (min 20 chars)..."></textarea>
+            @if (form.get('description')?.touched && form.get('description')?.invalid) {
+              <small style="color:#dc2626;">Description must be at least 20 characters.</small>
+            }
           </div>
+
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
             <div>
-              <label>Budget Min (INR)</label>
+              <label>Budget Min (INR) *</label>
               <input class="input" type="number" formControlName="budgetMin" />
             </div>
             <div>
-              <label>Budget Max (INR)</label>
+              <label>Budget Max (INR) *</label>
               <input class="input" type="number" formControlName="budgetMax" />
             </div>
           </div>
-          <button class="btn btn-teal" type="submit" [disabled]="form.invalid || loading()">
+
+          <button class="btn btn-teal" type="submit" [disabled]="loading()" [style.opacity]="loading() ? 0.65 : 1">
             {{ loading() ? 'Publishing...' : 'Publish Project' }}
           </button>
         </form>
@@ -76,22 +89,38 @@ export class PostProjectComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.api.getCategories().subscribe({ next: (res) => this.categories.set(res.data) });
+    this.api.getCategories().subscribe({
+      next: (res) => this.categories.set(res.data),
+      error: () => this.error.set('Could not load categories from the API. Please refresh.'),
+    });
   }
 
   submit() {
-    if (this.form.invalid) return;
+    this.form.markAllAsTouched();
     this.error.set('');
     this.success.set('');
-    this.loading.set(true);
+
+    if (this.form.invalid) {
+      this.error.set('Please complete all required fields (Title ≥ 5 chars, Category, Description ≥ 20 chars).');
+      return;
+    }
+
     const val = this.form.getRawValue();
+    const budgetMin = Number(val.budgetMin);
+    const budgetMax = Number(val.budgetMax);
+    if (budgetMax < budgetMin) {
+      this.error.set('Budget Max must be greater than or equal to Budget Min.');
+      return;
+    }
+
+    this.loading.set(true);
     this.api
       .createProject({
-        title: val.title!,
+        title: val.title!.trim(),
         categoryId: val.categoryId!,
-        description: val.description!,
-        budgetMin: Number(val.budgetMin),
-        budgetMax: Number(val.budgetMax),
+        description: val.description!.trim(),
+        budgetMin,
+        budgetMax,
         currency: 'INR',
       })
       .subscribe({
@@ -102,7 +131,14 @@ export class PostProjectComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.error.set(err?.error?.message || 'Only client accounts can publish projects.');
+          const fieldErrors = Array.isArray(err?.error?.errors)
+            ? err.error.errors.map((e: any) => `${e.field}: ${e.message}`).join(' · ')
+            : '';
+          if (err?.status === 401) {
+            this.error.set('Your session expired. Please logout and sign in again.');
+          } else {
+            this.error.set(fieldErrors || err?.error?.message || 'Could not publish project. Ensure you are signed in as a Client.');
+          }
         },
       });
   }
