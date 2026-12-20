@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>FreelanceHub — Project &amp; DevOps Presentation</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #202b3c;
+      background: #f5f7fb;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      padding: 18mm 20mm;
+      page-break-after: always;
+      position: relative;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+    .slide:last-child { page-break-after: auto; }
+    .cover {
+      background: linear-gradient(135deg, #101b33 0%, #1b2c4f 62%, #11444e 100%);
+      color: #ffffff;
+      justify-content: center;
+    }
+    .cover .pill {
+      display: inline-block;
+      background: rgba(245, 185, 66, 0.22);
+      color: #f5b942;
+      border: 1px solid rgba(245, 185, 66, 0.5);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      width: fit-content;
+    }
+    .cover h1 {
+      font-size: 48px;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .cover h1 span { color: #16b8a6; }
+    .cover .tagline {
+      font-size: 22px;
+      color: #cbd5e1;
+      margin: 0 0 34px;
+    }
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 780px;
+      margin-top: 10px;
+    }
+    .cover-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+    .cover-card strong { display: block; color: #5eead4; font-size: 12px; text-transform: uppercase; margin-bottom: 4px; }
+
+    .slide-header {
+      border-bottom: 3px solid #16b8a6;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .slide-header h2 {
+      margin: 0;
+      font-size: 26px;
+      color: #101b33;
+    }
+    .slide-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4582ff;
+    }
+    .footer {
+      position: absolute;
+      bottom: 8mm;
+      left: 20mm;
+      right: 20mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card {
+      background: #f5f7fb;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #101b33;
+    }
+    .card p, .card li { font-size: 12.5px; line-height: 1.48; margin: 0; color: #334155; }
+    .card ul { margin: 6px 0 0; padding-left: 16px; }
+    .kpi {
+      background: #101b33;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .kpi .num { font-size: 30px; font-weight: 800; color: #16b8a6; }
+    .kpi .lbl { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    th {
+      background: #101b33;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .badge-gold { background: #fef3c7; color: #b45309; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .arch-box {
+      background: #101b33;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #4582ff;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+    .callout-teal { background: #f0fdfa; border-left-color: #16b8a6; }
+    .callout-gold { background: #fffbeb; border-left-color: #f5b942; }
+    .mono { font-family: Consolas, 'Courier New', monospace; font-size: 11.5px; color: #0f172a; }
+    .url { color: #2563eb; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover">
+    <div class="pill">100% AI-Free Platform · Full-Stack &amp; DevOps Presentation</div>
+    <h1>Freelance<span>Hub</span></h1>
+    <p class="tagline">Where Skills Become Opportunities — Complete Production Marketplace</p>
+    <div class="cover-meta">
+      <div class="cover-card">
+        <strong>Tech Stack</strong>
+        Angular 19 · Node.js · Express · Prisma · Render PostgreSQL
+      </div>
+      <div class="cover-card">
+        <strong>DevOps &amp; Cloud</strong>
+        GitHub Actions · Docker · Vercel · Render · Prometheus &amp; Grafana
+      </div>
+      <div class="cover-card">
+        <strong>Quality Verification</strong>
+        52 Automated Tests + 17 Live Smoke Tests (100% PASS)
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: WHAT FREELANCEHUB CAN DO -->
+  <section class="slide">
+    <div class="slide-header">
+      <h2>1. What FreelanceHub Can Do</h2>
+      <span class="slide-num">Slide 2 / 7</span>
+    </div>
+    <p style="margin:0 0 14px; font-size:13.5px; color:#475569;">
+      A modern, transparent freelancing marketplace using deterministic SQL queries, rule-based reputation scoring, manual judging, and real-time collaboration — with <strong>zero AI functionality</strong> anywhere in the platform.
+    </p>
+    <div class="grid-3">
+      <div class="card">
+        <span class="badge badge-blue">Role: Admin</span>
+        <h3>Platform Governance</h3>
+        <ul>
+          <li>Real-time DB-backed KPI overview</li>
+          <li>User activation / deactivation</li>
+          <li>Categories, skills &amp; challenges CRUD</li>
+          <li>Dispute resolution &amp; content reports</li>
+          <li>Immutable activity audit logs</li>
+          <li>Platform settings management</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="badge">Role: Client</span>
+        <h3>Hiring &amp; Delivery</h3>
+        <ul>
+          <li>Post, edit, and manage projects</li>
+          <li>Browse &amp; filter freelancers</li>
+          <li>Review proposals &amp; shortlist</li>
+          <li>Transactional hire → contract + chat</li>
+          <li>Create/approve project milestones</li>
+          <li>Assign paid trial tasks &amp; bounties</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="badge badge-gold">Role: Freelancer</span>
+        <h3>Growth &amp; Identity</h3>
+        <ul>
+          <li>Profile, skills picker &amp; availability</li>
+          <li>Portfolio &amp; public project showcase</li>
+          <li>Submit proposals &amp; track milestones</li>
+          <li>Public Freelancer Passport + QR</li>
+          <li>Talent Arena &amp; Bounty Board</li>
+          <li>Skill Exchange &amp; Learning courses</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout callout-teal">
+      <strong>Zero-AI Policy Verified:</strong> No AI matching, AI proposal generation, AI price estimation, AI resume parsing, AI interview systems, or AI chatbots. The live health endpoint <span class="mono">GET /api/v1/health</span> explicitly reports <span class="mono">"aiFree": true</span>.
+    </div>
+    <div class="footer"><span>FreelanceHub — Project &amp; DevOps Presentation</span><span>freelancehub-orcin.vercel.app</span></div>
+  </section>
+
+  <!-- SLIDE 3: DIFFERENTIATING MODULES -->
+  <section class="slide">
+    <div class="slide-header">
+      <h2>2. Key Differentiating Modules</h2>
+      <span class="slide-num">Slide 3 / 7</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Module</th>
+          <th style="width:46%;">Capability</th>
+          <th style="width:32%;">Live Route / API</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Talent Arena</strong></td><td>Skill competitions with rules, deadlines, submissions, manual judging, and leaderboards.</td><td class="mono">/talent-arena · /api/v1/challenges</td></tr>
+        <tr><td><strong>Try Before Hire</strong></td><td>Small paid trial tasks allowing teams to verify collaboration before full contracts.</td><td class="mono">/trial-tasks · /api/v1/trial-tasks</td></tr>
+        <tr><td><strong>Freelancer Passport</strong></td><td>Public identity page featuring skills, reviews, completed contracts, achievements &amp; QR payload.</td><td class="mono">/passport/:slug · /api/v1/passports</td></tr>
+        <tr><td><strong>Bounty Board</strong></td><td>Fixed-reward micro-tasks with applications, assignments, submissions, and leaderboard.</td><td class="mono">/bounties · /api/v1/bounties</td></tr>
+        <tr><td><strong>Project Rescue</strong></td><td>Recover abandoned projects with documented completed/remaining work and preserved milestones.</td><td class="mono">/rescue · /api/v1/rescue-requests</td></tr>
+        <tr><td><strong>Skill Exchange</strong></td><td>Non-monetary peer-to-peer skill swaps with offers, requests, acceptance, and completion tracking.</td><td class="mono">/skill-exchange · /api/v1/skill-exchanges</td></tr>
+        <tr><td><strong>Collaboration &amp; Chat</strong></td><td>Persisted contract threads, JWT-authenticated Socket.IO rooms, workspace notes &amp; tasks.</td><td class="mono">/messages · /api/v1/collaboration</td></tr>
+        <tr><td><strong>Community &amp; Learning</strong></td><td>Discussions, comments, likes, reports, structured courses, progress &amp; certificates.</td><td class="mono">/community · /learning</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Transparent Rule-Based Reputation Formula:</strong>
+      <span class="mono">Score = (avgRating × 20) + min(100, contracts × 5) + (onTimeRate × 50) + (arenaWins × 15) + (bounties × 8) + (courses × 5) − (disputes × 20)</span>
+    </div>
+    <div class="footer"><span>FreelanceHub — Project &amp; DevOps Presentation</span><span>freelancehub-orcin.vercel.app</span></div>
+  </section>
+
+  <!-- SLIDE 4: ARCHITECTURE & DATABASE -->
+  <section class="slide">
+    <div class="slide-header">
+      <h2>3. System Architecture &amp; Database</h2>
+      <span class="slide-num">Slide 4 / 7</span>
+    </div>
+    <div class="arch-box">Users (Browser / Mobile)
+    │  HTTPS
+    ▼
+Vercel Global CDN ──► Angular 19 SPA (Lazy-Loaded Standalone Routes, Light/Dark Theme)
+    │  REST (/api/v1/*) + Socket.IO (JWT Handshake)
+    ▼
+Render Web Service (Docker Container: Node.js + Express + Security Middleware)
+    ├──► Render PostgreSQL (48 Normalized Relational Models, Prisma ORM, TLS)
+    ├──► Prometheus Scraper (GET /metrics) ──► Grafana Monitoring Dashboard
+    └──► External Integrations Ready: Cloudinary (Media/Docs) · Razorpay (Test Mode HMAC)</div>
+    <div class="grid-4" style="margin-top:16px;">
+      <div class="kpi"><div class="num">48</div><div class="lbl">Normalized Prisma Models</div></div>
+      <div class="kpi"><div class="num">15+</div><div class="lbl">Modular Express Routes</div></div>
+      <div class="kpi"><div class="num">19</div><div class="lbl">Angular Lazy Routes</div></div>
+      <div class="kpi"><div class="num">100%</div><div class="lbl">AI-Free Guarantee</div></div>
+    </div>
+    <div class="callout callout-teal">
+      <strong>Database Engineering:</strong> UUID primary keys, foreign keys, unique constraints, composite filter indexes, timestamps, and interactive Prisma transactions (<span class="mono">maxWait: 10s, timeout: 15s</span>) tuned for Render PostgreSQL.
+    </div>
+    <div class="footer"><span>FreelanceHub — Project &amp; DevOps Presentation</span><span>freelancehub-orcin.vercel.app</span></div>
+  </section>
+
+  <!-- SLIDE 5: DEVOPS PIPELINE -->
+  <section class="slide">
+    <div class="slide-header">
+      <h2>4. DevOps Pipeline, Containers &amp; Monitoring</h2>
+      <span class="slide-num">Slide 5 / 7</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">DevOps Pillar</th>
+          <th style="width:52%;">Implementation Details</th>
+          <th style="width:24%;">Key Artifacts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Git &amp; Branching</strong></td><td>GitHub repo <span class="mono">ShadowMonarch-TV/freelancehub</span> with <span class="mono">main</span> (prod) and <span class="mono">develop</span> (integration); strict <span class="mono">.gitignore</span> blocks all <span class="mono">.env</span> secrets.</td><td class="mono">.gitignore · main/develop</td></tr>
+        <tr><td><strong>CI Automation</strong></td><td>GitHub Actions runs <span class="mono">npm ci</span>, <span class="mono">prisma validate</span>, <span class="mono">prisma generate</span>, and Jest tests on every push &amp; pull request.</td><td class="mono">.github/workflows/ci.yml</td></tr>
+        <tr><td><strong>Containerization</strong></td><td>Multi-stage Angular→Nginx Dockerfile, Node 22 Alpine backend Dockerfile (auto <span class="mono">db push</span>), and local Compose with PostgreSQL 16 healthcheck.</td><td class="mono">Dockerfile · docker-compose.yml</td></tr>
+        <tr><td><strong>Cloud Deployment</strong></td><td>Vercel auto-deploys <span class="mono">frontend/</span> with SPA rewrites; Render Blueprint deploys <span class="mono">backend/</span> Docker container using Internal DB URL &amp; health checks.</td><td class="mono">render.yaml · vercel.json</td></tr>
+        <tr><td><strong>Monitoring</strong></td><td>Zero-dependency Prometheus exporter at <span class="mono">GET /metrics</span> exposing up gauge, uptime, RSS/heap memory, active requests, and HTTP counters.</td><td class="mono">metrics.js · prometheus.yml · grafana/*.json</td></tr>
+        <tr><td><strong>Security Controls</strong></td><td>bcrypt (cost 12), rotating hashed refresh tokens, JWT + RBAC, Helmet headers, CORS allowlist, rate limiting, Zod validation, raw-body HMAC webhooks.</td><td class="mono">middleware/auth.js · rateLimit.js</td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-gold">
+      <strong>Real Production Fixes Resolved:</strong>
+      (1) Set Vercel <span class="mono">outputDirectory</span> to <span class="mono">dist/frontend/browser</span> for Angular 19.
+      (2) Added <span class="mono">fileReplacements</span> in <span class="mono">angular.json</span> so production builds target the live Render API URL.
+      (3) Replaced deprecated default import in <span class="mono">express-rate-limit</span> with named import.
+    </div>
+    <div class="footer"><span>FreelanceHub — Project &amp; DevOps Presentation</span><span>freelancehub-orcin.vercel.app</span></div>
+  </section>
+
+  <!-- SLIDE 6: SOFTWARE TESTING & DEFECT RESOLUTION -->
+  <section class="slide">
+    <div class="slide-header">
+      <h2>5. Software Testing &amp; Defect Case Study</h2>
+      <span class="slide-num">Slide 6 / 7</span>
+    </div>
+    <div class="grid-4" style="margin-bottom:16px;">
+      <div class="kpi"><div class="num">13/13</div><div class="lbl">White-Box Unit Tests</div></div>
+      <div class="kpi"><div class="num">31/31</div><div class="lbl">Black-Box &amp; Metrics API</div></div>
+      <div class="kpi"><div class="num">8/8</div><div class="lbl">Frontend Karma/Jasmine</div></div>
+      <div class="kpi"><div class="num">17/17</div><div class="lbl">Live Smoke Tests (Prod)</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge badge-blue">Coverage Highlights (Jest / Istanbul)</span>
+        <ul>
+          <li><strong>src/utils/*:</strong> 100% statements, functions &amp; lines</li>
+          <li><strong>src/validators/*:</strong> 96.15% statements, 100% branches</li>
+          <li><strong>validate.js &amp; rateLimit.js:</strong> 100% coverage</li>
+          <li><strong>auth.routes.js &amp; index.js:</strong> 100% coverage</li>
+          <li><strong>Overall backend:</strong> 59.06% stmts / 61.13% lines</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="badge badge-gold">Defect Caught &amp; Resolved (DEF-01)</span>
+        <ul>
+          <li><strong>Severity:</strong> High (Registration HTTP 500)</li>
+          <li><strong>Cause:</strong> Prisma default 5000 ms interactive transaction timeout expired over WAN to Render PostgreSQL (5269 ms).</li>
+          <li><strong>Fix:</strong> Increased timeout to <span class="mono">{ maxWait: 10000, timeout: 15000 }</span> in <span class="mono">auth.service.js</span>.</li>
+          <li><strong>Verification:</strong> Re-ran E2E suite → <strong>10/10 PASS</strong>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>QA Documentation Delivered:</strong> Styled Excel workbook (<span class="mono">docs/FreelanceHub_Test_Report_and_Changelog.xlsx</span> with 49 test rows, 27 change log entries &amp; summary formulas), Markdown report (<span class="mono">docs/TEST_REPORT.md</span>), chronological log (<span class="mono">docs/CHANGELOG_LOG.md</span>), and Postman collection (<span class="mono">docs/FreelanceHub.postman_collection.json</span>).
+    </div>
+    <div class="footer"><span>FreelanceHub — Project &amp; DevOps Presentation</span><span>freelancehub-orcin.vercel.app</span></div>
+  </section>
+
+  <!-- SLIDE 7: LIVE DEMO & ROADMAP -->
+  <section class="slide">
+    <div class="slide-header">
+      <h2>6. Live Demo Links, Seeded Data &amp; Next Steps</h2>
+      <span class="slide-num">Slide 7 / 7</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Production URLs</h3>
+        <ul>
+          <li><strong>Frontend (Vercel):</strong><br><a class="url" href="https://freelancehub-orcin.vercel.app">https://freelancehub-orcin.vercel.app</a></li>
+          <li><strong>Backend Health (Render):</strong><br><a class="url" href="https://freelancehub-backend-4751.onrender.com/api/v1/health">.../api/v1/health</a></li>
+          <li><strong>Prometheus Metrics:</strong><br><a class="url" href="https://freelancehub-backend-4751.onrender.com/metrics">.../metrics</a></li>
+          <li><strong>GitHub Repository:</strong><br><a class="url" href="https://github.com/ShadowMonarch-TV/freelancehub">github.com/ShadowMonarch-TV/freelancehub</a></li>
+          <li><strong>Sample Passport:</strong><br><a class="url" href="https://freelancehub-orcin.vercel.app/passport/karthik-rao-demo">.../passport/karthik-rao-demo</a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Seeded Demo Accounts &amp; Data</h3>
+        <ul>
+          <li><strong>Password for demo accounts:</strong> <span class="mono">Demo@12345</span></li>
+          <li><strong>Client:</strong> <span class="mono">arjun.client@freelancehub.demo</span></li>
+          <li><strong>Freelancer:</strong> <span class="mono">karthik.dev@freelancehub.demo</span></li>
+          <li><strong>Live Records:</strong> 5 Projects · 4 Freelancers · 2 Challenges · 3 Bounties · 2 Skill Exchanges · 3 Showcase · 3 Community Posts · 3 Courses</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout callout-gold" style="margin-top:16px;">
+      <strong>Post-Demo Security &amp; Production Roadmap:</strong>
+      (1) Rotate Render PostgreSQL password in Render Dashboard and update <span class="mono">DATABASE_URL</span>.
+      (2) Change seeded admin password (<span class="mono">admin@freelancehub.local</span>).
+      (3) Add Razorpay Test Mode &amp; Cloudinary API keys in Render for live checkout and file uploads.
+      (4) Add GitHub Actions secret <span class="mono">TEST_DATABASE_URL</span> to execute Jest integration tests automatically in CI.
+    </div>
+    <div class="footer"><span>FreelanceHub — Project &amp; DevOps Presentation · Where Skills Become Opportunities</span><span>Commit 218ed89</span></div>
+  </section>
+
+</body>
+</html>
