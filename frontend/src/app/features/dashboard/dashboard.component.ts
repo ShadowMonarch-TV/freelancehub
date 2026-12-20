@@ -42,6 +42,21 @@ import { ApiService } from '../../services/api.service';
         </div>
       }
 
+      @if (contracts().length > 0 && auth.currentUser()?.role !== 'ADMIN') {
+        <div class="card" style="margin-top:1.25rem;">
+          <h3 style="margin:0 0 0.75rem;">My Contracts</h3>
+          @for (c of contracts(); track c.id) {
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0; border-top:1px solid var(--color-border);">
+              <div>
+                <strong>{{ c.title }}</strong>
+                <span class="badge badge-blue" style="margin-left:0.5rem;">{{ c.status }}</span>
+              </div>
+              <a [routerLink]="['/contracts', c.id]" style="color:var(--color-accent); font-weight:600;">Open Workspace →</a>
+            </div>
+          }
+        </div>
+      }
+
       <div class="card" style="margin-top:1.25rem;">
         <h3 style="margin:0 0 0.75rem;">Quick Actions</h3>
         <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">

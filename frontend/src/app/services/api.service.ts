@@ -112,4 +112,24 @@ export class ApiService {
   hireProposal(proposalId: string) {
     return this.http.post<ApiResponse<any>>(`${this.base}/proposals/${proposalId}/hire`, {});
   }
+
+  getContractById(id: string) {
+    return this.http.get<ApiResponse<any>>(`${this.base}/contracts/${id}`);
+  }
+
+  createMilestone(contractId: string, payload: { title: string; description: string; amount: number; dueDate: string }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/contracts/${contractId}/milestones`, payload);
+  }
+
+  submitMilestone(contractId: string, milestoneId: string, payload: { submissionNote: string; submissionUrl?: string }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/contracts/${contractId}/milestones/${milestoneId}/submit`, payload);
+  }
+
+  approveMilestone(contractId: string, milestoneId: string) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/contracts/${contractId}/milestones/${milestoneId}/approve`, {});
+  }
+
+  submitReview(contractId: string, payload: { rating: number; comment: string }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/contracts/${contractId}/reviews`, payload);
+  }
 }
