@@ -6,6 +6,7 @@ const cookieParser = require('cookie-parser');
 const env = require('./config/env');
 const apiRoutes = require('./routes');
 const { apiLimiter } = require('./middleware/rateLimit');
+const { metricsMiddleware, metricsHandler } = require('./middleware/metrics');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -43,6 +44,8 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
+app.use(metricsMiddleware);
+app.get('/metrics', metricsHandler);
 app.use(apiLimiter);
 
 app.use(`/api/${env.API_VERSION}`, apiRoutes);
