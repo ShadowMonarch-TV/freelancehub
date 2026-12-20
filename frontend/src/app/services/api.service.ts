@@ -242,4 +242,10 @@ export class ApiService {
   }) {
     return this.http.post<ApiResponse<any>>(`${this.base}/freelancers/me/portfolio`, payload);
   }
+
+  updateFreelancerSkills(
+    skills: { skillId: string; proficiency: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT'; yearsUsed: number }[]
+  ) {
+    return this.http.put<ApiResponse<any>>(`${this.base}/freelancers/me/skills`, { skills });
+  }
 }

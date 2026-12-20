@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
+import { Skill } from '../../models/api.models';
 
 @Component({
   selector: 'app-freelancer-profile-editor',
@@ -67,6 +68,30 @@ import { ApiService } from '../../services/api.service';
       </div>
 
       <div class="card" style="margin-top:1.15rem;">
+        <h3 style="margin:0 0 0.75rem;">Skills Tag Picker</h3>
+        <p class="muted" style="margin:0 0 0.75rem; font-size:0.86rem;">Click skills to select or deselect, then click Save Skills.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem;">
+          @for (s of allSkills(); track s.id) {
+            <button
+              type="button"
+              class="btn"
+              style="padding:0.35rem 0.85rem; font-size:0.82rem; border-radius:999px;"
+              [class.btn-teal]="selectedSkillIds().includes(s.id)"
+              [class.btn-outline]="!selectedSkillIds().includes(s.id)"
+              (click)="toggleSkill(s.id)"
+            >
+              {{ selectedSkillIds().includes(s.id) ? '✓ ' : '+ ' }}{{ s.name }}
+            </button>
+          } @empty {
+            <span class="muted">Loading skills...</span>
+          }
+        </div>
+        <button class="btn btn-primary" type="button" (click)="saveSkills()">
+          Save Skills ({{ selectedSkillIds().length }} selected)
+        </button>
+      </div>
+
+      <div class="card" style="margin-top:1.15rem;">
         <h3 style="margin:0 0 0.75rem;">Add Portfolio Item</h3>
         <form [formGroup]="portfolioForm" (ngSubmit)="addPortfolio()" style="display:grid; gap:0.8rem;">
           <input class="input" formControlName="title" placeholder="Project title (min 2 chars)" />
@@ -84,6 +109,8 @@ import { ApiService } from '../../services/api.service';
 })
 export class FreelancerProfileEditorComponent implements OnInit {
   passportSlug = signal('');
+  allSkills = signal<Skill[]>([]);
+  selectedSkillIds = signal<string[]>([]);
   notice = signal('');
   error = signal('');
   profileForm;
@@ -115,11 +142,18 @@ export class FreelancerProfileEditorComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.api.getSkills().subscribe({
+      next: (res) => this.allSkills.set(res.data),
+      error: () => {},
+    });
     this.api.getMe().subscribe({
       next: (res) => {
         const fp = res.data?.freelancerProfile;
         if (!fp) return;
         this.passportSlug.set(fp.passport?.slug || '');
+        if (Array.isArray(fp.skills)) {
+          this.selectedSkillIds.set(fp.skills.map((s: any) => s.skillId));
+        }
         this.profileForm.patchValue({
           headline: fp.headline || '',
           bio: fp.bio || '',
@@ -175,6 +209,26 @@ export class FreelancerProfileEditorComponent implements OnInit {
         next: () => this.notice.set('Availability updated!'),
         error: (err) => this.error.set(err?.error?.message || 'Failed to update availability.'),
       });
+  }
+
+  toggleSkill(skillId: string) {
+    this.selectedSkillIds.update((ids) =>
+      ids.includes(skillId) ? ids.filter((id) => id !== skillId) : [...ids, skillId]
+    );
+  }
+
+  saveSkills() {
+    this.error.set('');
+    this.notice.set('');
+    const payload = this.selectedSkillIds().map((skillId) => ({
+      skillId,
+      proficiency: 'INTERMEDIATE' as const,
+      yearsUsed: 1,
+    }));
+    this.api.updateFreelancerSkills(payload).subscribe({
+      next: () => this.notice.set(`Skills saved (${payload.length} skills active)!`),
+      error: (err) => this.error.set(err?.error?.message || 'Failed to save skills.'),
+    });
   }
 
   addPortfolio() {
