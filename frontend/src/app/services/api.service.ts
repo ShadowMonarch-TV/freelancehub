@@ -166,4 +166,21 @@ export class ApiService {
   getAdminActivityLogs() {
     return this.http.get<ApiResponse<any[]>>(`${this.base}/admin/activity-logs`);
   }
+
+  createBounty(payload: { title: string; description: string; rewardAmount: number; deadline: string }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/bounties`, payload);
+  }
+
+  applyBounty(bountyId: string, pitch: string) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/bounties/${bountyId}/apply`, { pitch });
+  }
+
+  getSkillExchanges(search = '') {
+    const params = search ? new HttpParams().set('search', search) : undefined;
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/skill-exchanges`, { params });
+  }
+
+  createSkillExchange(payload: { title: string; offeredSkill: string; wantedSkill: string; description: string }) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/skill-exchanges`, payload);
+  }
 }

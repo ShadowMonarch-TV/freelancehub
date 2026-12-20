@@ -32,6 +32,11 @@ export const routes: Routes = [
       import('./features/bounty-board/bounty-board.component').then((m) => m.BountyBoardComponent),
   },
   {
+    path: 'skill-exchange',
+    loadComponent: () =>
+      import('./features/skill-exchange/skill-exchange.component').then((m) => m.SkillExchangeComponent),
+  },
+  {
     path: 'community',
     loadComponent: () =>
       import('./features/community/community.component').then((m) => m.CommunityComponent),
