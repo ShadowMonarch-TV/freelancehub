@@ -154,4 +154,16 @@ export class ApiService {
   toggleAdminUserStatus(userId: string, isActive: boolean) {
     return this.http.patch<ApiResponse<any>>(`${this.base}/admin/users/${userId}/status`, { isActive });
   }
+
+  getAdminDisputes() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/admin/disputes`);
+  }
+
+  getAdminReports() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/admin/reports`);
+  }
+
+  getAdminActivityLogs() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/admin/activity-logs`);
+  }
 }
