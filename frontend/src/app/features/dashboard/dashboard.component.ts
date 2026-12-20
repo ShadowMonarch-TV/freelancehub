@@ -64,6 +64,7 @@ import { ApiService } from '../../services/api.service';
             <a routerLink="/client/projects/new" class="btn btn-teal">+ Post Project</a>
           }
           <a routerLink="/projects" class="btn btn-primary">Browse Projects</a>
+          <a routerLink="/messages" class="btn btn-outline">Messages</a>
           <a routerLink="/freelancers" class="btn btn-outline">Browse Freelancers</a>
           <a routerLink="/talent-arena" class="btn btn-outline">Talent Arena</a>
           <a routerLink="/bounties" class="btn btn-outline">Bounty Board</a>

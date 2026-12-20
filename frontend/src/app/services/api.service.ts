@@ -132,4 +132,18 @@ export class ApiService {
   submitReview(contractId: string, payload: { rating: number; comment: string }) {
     return this.http.post<ApiResponse<any>>(`${this.base}/contracts/${contractId}/reviews`, payload);
   }
+
+  getConversations() {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/collaboration/conversations`);
+  }
+
+  getMessages(conversationId: string) {
+    return this.http.get<ApiResponse<any[]>>(`${this.base}/collaboration/conversations/${conversationId}/messages`);
+  }
+
+  sendMessage(conversationId: string, content: string) {
+    return this.http.post<ApiResponse<any>>(`${this.base}/collaboration/conversations/${conversationId}/messages`, {
+      content,
+    });
+  }
 }

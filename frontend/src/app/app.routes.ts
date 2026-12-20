@@ -72,6 +72,12 @@ export const routes: Routes = [
       import('./features/contracts/contract-detail.component').then((m) => m.ContractDetailComponent),
   },
   {
+    path: 'messages',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/collaboration/messages.component').then((m) => m.MessagesComponent),
+  },
+  {
     path: 'dashboard',
     canActivate: [authGuard],
     loadComponent: () =>
