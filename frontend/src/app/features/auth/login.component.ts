@@ -9,35 +9,74 @@ import { AuthService } from '../../services/auth.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="container" style="max-width:440px; padding:3.5rem 1.25rem;">
-      <div class="card">
-        <h1 style="margin:0 0 0.25rem;">Sign In</h1>
-        <p class="muted" style="margin:0 0 1.25rem;">Access your FreelanceHub workspace.</p>
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <span class="kicker" style="color:#ff6240;">● MEMBER ACCESS</span>
+        <h2>Back to <span class="serif-italic">real</span> work.</h2>
+        <p>Sign in to manage projects, track milestones, submit proposals, or update your public Freelancer Passport.</p>
+        <div class="aside-note mono">ZERO AI · DETERMINISTIC RULES · RENDER POSTGRESQL</div>
+      </aside>
 
-        @if (error()) {
-          <div class="error-banner" style="margin-bottom:1rem;">{{ error() }}</div>
-        }
+      <div class="auth-panel">
+        <div class="auth-box">
+          <span class="kicker">[ SIGN IN ]</span>
+          <h1>Welcome back.</h1>
 
-        <form [formGroup]="form" (ngSubmit)="submit()" style="display:grid; gap:0.85rem;">
-          <div>
-            <label>Email</label>
-            <input class="input" type="email" formControlName="email" placeholder="you@example.com" />
-          </div>
-          <div>
-            <label>Password</label>
-            <input class="input" type="password" formControlName="password" placeholder="••••••••" />
-          </div>
-          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading()">
-            {{ loading() ? 'Signing in...' : 'Sign In' }}
-          </button>
-        </form>
+          @if (error()) {
+            <div class="error-banner" style="margin:1rem 0;">{{ error() }}</div>
+          }
 
-        <p class="muted" style="margin:1rem 0 0; font-size:0.9rem;">
-          New to FreelanceHub? <a routerLink="/auth/register" style="color:var(--color-accent); font-weight:600;">Create an account</a>
-        </p>
+          <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+            <div>
+              <label>Email Address</label>
+              <input class="input" type="email" formControlName="email" placeholder="you@domain.com" />
+            </div>
+            <div>
+              <label>Password</label>
+              <input class="input" type="password" formControlName="password" placeholder="••••••••" />
+            </div>
+            <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading()">
+              {{ loading() ? 'AUTHENTICATING...' : 'SIGN IN →' }}
+            </button>
+          </form>
+
+          <p class="muted" style="margin:1.25rem 0 0; font-size:0.9rem;">
+            Need an account? <a routerLink="/auth/register" style="color:var(--color-accent); font-weight:600;">Create one free →</a>
+          </p>
+        </div>
       </div>
     </div>
   `,
+  styles: [`
+    .auth-shell {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      min-height: calc(100vh - 110px);
+    }
+    @media (max-width: 820px) { .auth-shell { grid-template-columns: 1fr; } }
+    .auth-aside {
+      background: var(--color-ink);
+      color: var(--color-bg);
+      padding: 4rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .auth-aside h2 { color: var(--color-bg); font-size: clamp(2rem, 3.6vw, 3rem); margin: 0; }
+    .auth-aside h2 .serif-italic { color: var(--color-accent); }
+    .auth-aside p { opacity: 0.78; max-width: 400px; margin: 0; }
+    .aside-note { margin-top: 2rem; font-size: 0.68rem; letter-spacing: 0.09em; opacity: 0.55; }
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+    }
+    .auth-box { width: 100%; max-width: 400px; }
+    .auth-box h1 { margin: 0.35rem 0 1.5rem; font-size: 2.1rem; }
+    .auth-form { display: grid; gap: 1rem; }
+  `],
 })
 export class LoginComponent {
   form;
